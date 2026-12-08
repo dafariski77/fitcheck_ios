@@ -12,6 +12,8 @@ struct OnboardingView: View {
     @State private var selectedPiece: Int?
     @State private var selectedTags: Set<String> = ["Hoodies"]
     
+    let onFinish: () -> Void
+    
     let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
     let tags = ["Hoodies", "T-Shirts", "Jackets", "Sneakers", "Accessories", "Vintage"]
     
@@ -124,7 +126,7 @@ struct OnboardingView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 14) {
                 Button {
-                    
+                    onFinish()
                 } label: {
                     Text("Try Starter Capsule (Instant)")
                 }
@@ -244,7 +246,7 @@ struct OnboardingView: View {
                     Spacer()
                     
                     Button {
-                        
+                        onFinish()
                     } label: {
                         Text("Save 6 Pieces to Closet")
                     }
@@ -267,5 +269,7 @@ struct OnboardingView: View {
 }
 
 #Preview {
-    OnboardingView()
+    OnboardingView {
+        print("")
+    }
 }
