@@ -7,7 +7,14 @@
 
 import SwiftUI
 
-struct OnboardingView: View {    
+struct OnboardingView: View {
+    @State private var isImportShow: Bool = false
+    @State private var selectedPiece: Int?
+    @State private var selectedTags: Set<String> = ["Hoodies"]
+    
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+    let tags = ["Hoodies", "T-Shirts", "Jackets", "Sneakers", "Accessories", "Vintage"]
+    
     var body: some View {
         VStack(alignment: .leading) {
             VStack(alignment: .leading, spacing: 10) {
@@ -130,7 +137,7 @@ struct OnboardingView: View {
                 .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 6)
                 
                 Button {
-                    
+                    isImportShow = true
                 } label: {
                     Text("Import My Clothes (Up to 15)")
                 }
@@ -152,6 +159,109 @@ struct OnboardingView: View {
                 
             }
             .padding(.horizontal)
+            .sheet(isPresented: $isImportShow) {
+                VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Digitizing 6 Pieces")
+                            .font(.title.bold())
+                            .foregroundStyle(.appTextPrimary)
+                        
+                        Text("ON-DEVICE VISION · 0.4s/ITEM · ZERO UPLOAD")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.appSemanticSuccess)
+                    }
+                    
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(0..<6, id: \.self) { index in
+                            VStack {
+                                Image("sample-hoodie")
+                                    .resizable()
+                                    .scaledToFit()
+                            }
+                            .padding(.vertical, 6)
+                            .frame(maxWidth: .infinity)
+                            //                            .aspectRatio(1, contentMode: .fit)
+                            .background(
+                                selectedPiece == index ? .white : .appBgSurface,
+                                in: RoundedRectangle(cornerRadius: 20
+                                                    ))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 20)
+                                    .stroke(
+                                        selectedPiece == index ? .appAccentPrimary : .appBorderHairline,
+                                        lineWidth: 2
+                                    )
+                            )
+                            .overlay(alignment: .topTrailing) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(
+                                        selectedPiece == index ? .appAccentPrimary : .appSemanticSuccess
+                                    )
+                                    .padding(6)
+                            }
+                            .onTapGesture {
+                                withAnimation(.spring) {
+                                    selectedPiece = index
+                                }
+                            }
+                        }
+                    }
+                    .padding(.top, 14)
+                    
+                    VStack(alignment: .leading) {
+                        Text("AI TAGGED: ESPRESSO ZIP HOODIE · TAP TO OVERRIDE")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.appTextSecondary)
+                        
+                        FlowLayout(spacing: 10) {
+                            ForEach(tags, id: \.self) { tag in
+                                let isSelected = selectedTags.contains(tag)
+                                
+                                AppChip(title: tag, isSelected: isSelected) {
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) {
+                                        if isSelected {
+                                            selectedTags.remove(tag)
+                                        } else {
+                                            selectedTags.insert(tag)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        .padding(.top, 10)
+                    }
+                    .padding()
+                    .background(.white, in: RoundedRectangle(cornerRadius: 20))
+                    .foregroundStyle(.appTextPrimary)
+                    .font(.subheadline.weight(.semibold))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20)
+                            .stroke(.appBorderHairline, lineWidth: 1)
+                    )
+                    .padding(.top, 10)
+                    
+                    Spacer()
+                    
+                    Button {
+                        
+                    } label: {
+                        Text("Save 6 Pieces to Closet")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .buttonStyle(.plain)
+                    .padding(.vertical, 18)
+                    .background(.appAccentPrimary, in: Capsule())
+                    .foregroundStyle(.white)
+                    .font(.subheadline.weight(.semibold))
+                    .shadow(color: .black.opacity(0.08), radius: 12, x: 0, y: 6)
+                }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(.appBgPrimary)
+                .padding(.top, 20)
+                .padding()
+            }
         }
     }
 }
